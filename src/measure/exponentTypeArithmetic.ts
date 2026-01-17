@@ -1,39 +1,22 @@
-export type Negative<N> = N extends number
-    ? 0 extends N
-        ? 0
-        : `${N}` extends `-${infer Pos extends number}`
-          ? Pos
-          : `-${N}` extends `${infer Neg extends number}`
-            ? Neg
-            : 0
-    : never;
+import { Add, Eq, Multiply, Negate, Subtract } from "ts-arithmetic";
+import { IsEqual } from "type-fest";
+import {F, N, S, Call} from "hotscript";
+import {ToDigitNumber} from "hotscript/dist/internals/numbers/impl/utils";
 
-export type AddIntegers<
-    Left extends number,
-    Right extends number,
-> = `${Left}` extends `-${infer LeftAbs extends number}`
-    ? `${Right}` extends `-${infer RightAbs extends number}`
-        ? Negative<AddPositiveIntegers<LeftAbs, RightAbs>>
-        : Negative<SubtractPositiveIntegers<LeftAbs, Right>>
-    : `${Right}` extends `-${infer RightAbs extends number}`
-      ? SubtractPositiveIntegers<Left, RightAbs>
-      : AddPositiveIntegers<Left, Right>;
+export type Negative<N extends number> = N.Negate<N>;
 
-type AddPositiveIntegers<Left extends number, Right extends number> = CoerceNumber<
-    [...TupleOfSize<Left>, ...TupleOfSize<Right>]["length"]
->;
+export type MultiplyIntegers<Left extends number, Right extends number> = N.Mul<Left, Right>;
+export type AddIntegers<Left extends number, Right extends number> = N.Add<Left, Right>;
 
-export type SubtractIntegers<Left extends number, Right extends number> = AddIntegers<Left, Negative<Right>>;
+export type SubtractIntegers<Left extends number, Right extends number> = N.Sub<Left, Right>;
 
-type SubtractPositiveIntegers<Left extends number, Right extends number> =
-    TupleOfSize<Left> extends [...infer Diff, ...TupleOfSize<Right>]
-        ? Diff["length"]
-        : TupleOfSize<Right> extends [...infer Diff, ...TupleOfSize<Left>]
-          ? Negative<Diff["length"]>
-          : 0;
+export type AddIntegersSpecial<Left extends number, Right extends number> =
+    N.Equal<Left, Right> extends 1 ? N.Sub<Left, 2> : N.Add<Left, Right>;
 
-type CoerceNumber<N> = N extends number ? N : 0;
+export type AddSameInt<Same extends number> = AddIntegersSpecial<Same, Same>;
+export type LiteralNumber<N extends number> = number extends N ? never : N;
+function k<N extends number, K extends LiteralNumber<N>>(k: K) {
+    return k as unknown as AddSameInt<K> satisfies Multiply<K, 2>;
+}
 
-type TupleOfSize<N, BuiltTuple extends Array<1> = []> = BuiltTuple["length"] extends N
-    ? BuiltTuple
-    : TupleOfSize<N, [...BuiltTuple, 1]>;
+export type IsEq<X extends number, Y extends number> = IsEqual<Eq<X, Y>, 1>;
