@@ -1,7 +1,15 @@
 import { defaultFormatUnit } from "./format";
 import { GenericMeasure, MeasureFormatter, NumericOperations } from "./genericMeasure";
 import { UnitSystem } from "./unitSystem";
-import { DivideUnits, MultiplyUnits, ReciprocalUnit, SquareUnit, Unit, CubeUnit } from "./unitTypeArithmetic";
+import {
+    CubeUnit,
+    DivideUnits,
+    MultiplyUnits,
+    PowerUnits,
+    ReciprocalUnit,
+    SquareUnit,
+    Unit,
+} from "./unitTypeArithmetic";
 
 interface GenericMeasureClass<N> {
     createMeasure: <Basis, U extends Unit<Basis>>(
@@ -87,7 +95,10 @@ export function createMeasureClass<N>(num: NumericOperations<N>): GenericMeasure
         }
 
         public squared(): GenericMeasure<N, Basis, SquareUnit<Basis, U>> {
-            return this.times(this as GenericMeasure<N, Basis, U>);
+            const genericMeasure: GenericMeasure<N, Basis, PowerUnits<Basis, U, 2>> = this.times(
+                this as GenericMeasure<N, Basis, U>,
+            );
+            return genericMeasure;
         }
 
         public cubed(): GenericMeasure<N, Basis, CubeUnit<Basis, U>> {

@@ -76,6 +76,8 @@
         "ts-node": "^10.9.2",
         "typescript": "^5.4.5",
         "typescript-eslint": "^7.9.0",
-        "typestyle": "^2.4.0"
+        "typestyle": "^2.4.0",
+        "ts-arithmetic": "^0.1.1",
+        "hotscript": "^1.0.13"
     }
 }
